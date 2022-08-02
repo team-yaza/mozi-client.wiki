@@ -145,3 +145,45 @@ request.onsuccess = function (event) {
 ```
 
 ## 버전 관리
+
+
+마이그레이션은 특정 버전의 데이터베이스를 그 다음 상위 버전으로 올리기 위해 필요한 작업 모음이다. 원칙적으로 가장 오래된 데이터베이스도 각각의 단계를 거쳐서 최신 버전으로 마이그레이션 할 수 있다.
+
+다음은 IndexedDB의 마이그레이션할 수 있는 방법 중 하나이다.
+
+```js
+request.onupgradeneeded = function (event) {
+  const db = event.target.result;
+  const oldVersion = event.oldVersion;
+
+  if (oldVersion < 2) {
+    db.createObjectStore("cusomers", {
+      keyPath: "passport_number",
+    });
+  }
+
+  if (oldVersion < 3) {
+    db.createObjectStore("employees", {
+      keyPath: "employee_id",
+    });
+  }
+};
+```
+
+위 메서드는 이전 버전 번호를 확인해 모든 버전의 데이터베이스를 가장 최신 버전으로 가져오도록 수행할 수 있다.
+이 방법은 데이터베이스 버전 1에서 가장 최신 버전으로 옮기는데는 유용하지만 수십개의 버전을 유지하기는 어렵다. 버전간의 데이터베이스를 업그레이드하는 방법은 데이터베이스의 현재 상태를 테스트하고 필요에 따라 변경하는 방법이다.
+
+```js
+request.onupgradeneeded = function (event) {
+  const db = event.target.result;
+
+  if (!db.objectStoreNames.contains("customers")) {
+    db.createObjectStore("customers", {
+      keyPath: "passport_number",
+    });
+  }
+};
+```
+
+이 방법을 사용하면 변경 전에 변경이 필요한지 항상 확인할 수 있으며, 존재하지 않는 객체 저장소만 추가할 수 있다. 이미 존재하는 인덱스인 경우에만 인덱스를 삭제할 수 있다.
+
