@@ -25,5 +25,73 @@ IndexedDB 작업의 기본 패턴은 아래와 같다.
 4. 객체 저장소에서 필요한 작업을 수행한다.(객체 검색, 객체 추가, 객체 삭제 등)
 5. 트랜잭션을 완료한다.
 
-### 1. Connection 열기
+
+### 1. 데이터베이스 커넥션 열기
+
+```js
+const request = window.indexedDB.open("my-database", 1);
+request.onerror = function (event) {
+  console.log("Database error:", event.target.error);
+};
+
+request.onsuccess = function (event) {
+  const db = event.target.result;
+  console.log("Database", db);
+
+  console.log("Object store names: ", db.objectStoreNames);
+};
+```
+
+window.indexedDB.open() 호출은 데이터베이스 커넥션을 반환하지 않는다. 대신 데이터베이스 커넥션을 열기 위한 IDBRequest 객체를 반환한다. 이 객체를 통해 해당 요청에 대한 이벤트를 수신할 수 있다.
+
+브라우저에서 이 코드를 실행시키면 브라우저 내에 my-database라는 이름의 데이터베이스가 생성되고 열린다. 이후 success 이벤트가 발생한다. success 이벤트 콜백에서는 열린 IDBDatabase 객체 및 해당 데이터 베이스에 포함된 객체 저장소 목록을 콘솔에 기록한다.
+
+서비스 워커와 마찬가지로 IndexedDB도 버전을 갖는다. 객체 저장소 추가, 변경, 삭제와 같이 데이터베이스 구조를 변경할 때마다 새로운 버전을 생성해야한다.
+
+IndexedDB.open()의 두번째 인수로 전달되는 버전 번호를 증가시켜 새 데이터베이스 버전을 만들 수 있다.
+
+브라우저가 기존 버전보다 큰 버전번호를 감지하면 upgrade needed 이벤트가 발생한다.
+
+```js
+request.onupgradeneeded = function (event) {
+  const db = event.target.result;
+
+  db.createObjectStore("customers", { keyPath: "passport_number" });
+};
+```
+
+이 코드는 데이터베이스가 upgrade needed 이벤트를 발생시키는 즉시 실행된다. upgrade needed 이벤트에서 데이터베이스 객체를 가져오고 customers라는 이름의 새 객체 저장소를 생성. 또한 여권번호를 저장소의 각 객체에 대한 고유 키로 정의하기 위해 keyPath를 사용.
+
+```js
+request.onsuccess = function (event) {
+  const db = event.target.result;
+
+  const customerData = [
+    {
+      passport_number: "6651",
+      first_name: "John",
+      last_name: "Doe",
+    },
+    {
+      passport_number: "6652",
+      first_name: "Jane",
+      last_name: "Doe",
+    },
+  ];
+
+  const customerTransaction = db.transaction("customers", "readwrite");
+
+  customerTransaction.onerror = function (error) {
+    console.log("Error: ", error.target.error);
+  };
+
+  const customerStore = customerTransaction.objectStore("customers");
+
+  for (let i = 0; i < customerData.length; i++) {
+    customerStore.add(customerData[i]);
+  }
+};
+```
+
+위 코드는 새로운 readwrite 트랜잭션을 생성하고 작업의 범위를 customers 객체 저장소로 지정한다. 또한 트랜잭션 에러를 수신해 에러가 발생하면 이를 콘솔에 기록한다. 다음으로 생성된 트랜잭션의 objectStore() API를 호출해 customers 객체 저장소를 열고, 객체 저장소의 add() API를 호출해 객체를 추가한다.
 
