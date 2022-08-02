@@ -1,5 +1,5 @@
 
-# IndexedDB는 브라우저에 내에서 제공된 트랜잭션 객체 저장소 데이터베이스(transactional object store database)이다.
+## IndexedDB는 브라우저에 내에서 제공된 트랜잭션 객체 저장소 데이터베이스(transactional object store database)이다.
 
 - IndexedDB에서 수행하는 작업은 트랜잭션으로 그룹화된다. 트랜잭션 내의 모든 작업이 성공하거나 혹은 실패한다.
 - IndexedDB는 객체 저장소 데이터베이스이다.
@@ -115,5 +115,35 @@ IndexedDB에서 수행되는 대부분의 작업은 트랜잭션이다. 객체 �
 먼저 키를 사용해 객체 저장소에서 단일 객체를 읽어보자.
 
 ```js
+const request = window.indexedDB.open("my-database", 2);
+request.onsuccess = function (event) {
+  const db = event.target.result;
+  const customerTransaction = db.transaction("customers");
+  const customerStore = customerTransaction.objectStore("customers");
+  const request = customerStore.get("7227");
 
+  request.onsuccess = function (event) {
+    const customer = event.target.result;
+    console.log(customer);
+  };
+};
 ```
+
+
+객체 저장소에서 get()을 호출하여 찾고자하는 고객 객체와 일치하는 키를 전달합니다. get()은 비동기적 작업이기 떄문에 결과를 즉시 반환하지는 않지만, 요청을 나타내는 객체를 반환합니다. 이 요청에 대한 onsuccess 이벤트를 수신하여 작업이 종료될 때까지 기다리고 요청한 객체를 반환할 수 있습니다.
+
+대부분의 IndexedDB 메서드를 서로 연결하면 더 짧고 간결한 코드 작성이 가능합니다.
+
+```js
+request.onsuccess = function (event) {
+  event.target.result
+    .transaction("customers")
+    .objectStore("customers")
+    .get("6651").onsuccess = function (event) {
+    const customer = event.target.result;
+    console.log(customer);
+  };
+};
+```
+
+## 버전 관리
