@@ -62,7 +62,7 @@ request.onupgradeneeded = function (event) {
 
 이 코드는 데이터베이스가 upgrade needed 이벤트를 발생시키는 즉시 실행된다. upgrade needed 이벤트에서 데이터베이스 객체를 가져오고 customers라는 이름의 새 객체 저장소를 생성. 또한 여권번호를 저장소의 각 객체에 대한 고유 키로 정의하기 위해 keyPath를 사용.
 
-### 2. 트랜잭션 시작, 3. 객체 저장소 열기, 4. 객체 저장소에서 필요한 작업 수행
+### 2~4. 트랜잭션 시작 -> 객체 저장소 열기 -> 객체 저장소에서 필요한 작업 수행
 
 ```js
 request.onsuccess = function (event) {
