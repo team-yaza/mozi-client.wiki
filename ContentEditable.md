@@ -41,3 +41,25 @@ export const useContentEditable = (initialContent: string) => {
 };
 ```
 
+content-editable DOM에 접근하기 위한 ref와 상태를 저장하기 위한 useState를 추가한다. 상태에는 content-editable의 innerText가 저장된다. 
+
+비제어 컴포넌트이기 때문에 상태 값을 저장할 필요가 없다고 생각될 수 있지만 입력값을 즉각적으로 validation하기 위해 추가했다.
+
+content-editable은 아니지만 element.focus() 메서드를 사용하여 포커스를 줄 수 있다. 하지만 이렇게 포커스를 주게 되는 경우, content-editable에 작성된 내용이 있어도 포커스가 맨 앞쪽에 위치한다. 일반적으로 input에 포커스를 주면 작성된 내용의 가장 뒤로 가는 것과는 대조적이다. 따라서 별도의 foucs 함수를 만들어 사용해야한다. 
+
+```ts
+export const focusContentEditableTextToEnd = (element: HTMLElement) => {
+  if (element.innerText.length === 0) {
+    element.focus();
+ 
+    return;
+  }
+ 
+  const selection = window.getSelection();
+  const newRange = document.createRange();
+  newRange.selectNodeContents(element);
+  newRange.collapse(false);
+  selection?.removeAllRanges();
+  selection?.addRange(newRange);
+};
+```
