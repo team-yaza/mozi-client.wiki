@@ -15,3 +15,29 @@ content-editable은 React에서 사용할 때 꽤나 문제가 많다. input과 
 
 먼저 입력시 change event가 아니라 input event가 동작한다. 또한 input이 아니기 때문에 value 값이 없다. 이 때문에 제어 컴포넌트처럼 리액트가 DOM을 제어할 수 없다. 
 
+따라서 비제어 컴포넌트 방식으로 contentEditable을 관리해줘야한다.
+
+```ts
+export const useContentEditable = (initialContent: string) => {
+  const $contentEditable = useRef<HTMLDivElement | null>(null);
+  const [content, _setContent] = useState(initialContent);
+ 
+  const onInput = (event: ChangeEvent<HTMLDivElement>) => {
+    _setContent(event.target.innerText);
+  };
+ 
+  const setContent = (newContent: string) => {
+    if ($contentEditable.current) {
+      $contentEditable.current.innerText = newContent;
+      _setContent(newContent);
+    }
+  };
+ 
+  useEffect(() => {
+    setContent(initialContent);
+  }, []);
+ 
+  return { content, setContent, onInput, $contentEditable };
+};
+```
+
