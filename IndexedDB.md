@@ -1,6 +1,7 @@
 
-## IndexedDB는 브라우저에 내에서 제공된 트랜잭션 객체 저장소 데이터베이스(transactional object store database)이다.
+## 개요
 
+- IndexedDB는 브라우저에 내에서 제공된 트랜잭션 객체 저장소 데이터베이스(transactional object store database)이다.
 - IndexedDB에서 수행하는 작업은 트랜잭션으로 그룹화된다. 트랜잭션 내의 모든 작업이 성공하거나 혹은 실패한다.
 - IndexedDB는 객체 저장소 데이터베이스이다.
 - 객체를 저장하는 객체 저장소로 구성된다. 각 데이터베이스는 다수의 객체 저장소를 갖고 각각의 저장소는 다수의 객체를 갖을 수 있다.
