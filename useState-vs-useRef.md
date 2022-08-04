@@ -1,3 +1,6 @@
+
+![image](https://user-images.githubusercontent.com/63354527/182741265-a8db65be-35ca-4476-8727-4c7c6a9fa153.png)
+
 React 프로젝트를 진행하면서 input의 값을 관리할 때 `useState로 관리할 것인가, useRef로 관리할 것인가`에 대해 팀원과 토론했습니다. 
 
 이 글은 그 [토론](https://github.com/team-yaza/mozi-client/issues/78)에 기반합니다. 
