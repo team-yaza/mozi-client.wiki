@@ -14,7 +14,7 @@ contentEditable을 사용하는 이유는 웹 에디터를 쉽게 만들기 위�
 편집 모드 변경시 input이나 textarea로 수정할 필요가 없이 contentEditable 속성만 추가해줘도 편집 모드로 변경할 수 있다. 
 때문에 div를 input으로 바꿨을 때 발생할 수 있는 스타일 변경을 신경쓰지 않아도 되어 편리하다.
 
-content-editable은 React에서 사용할 때 꽤나 문제가 많다. input과 동작 방식이 다르기 때문이다. 
+contentEditable은 React에서 사용할 때 꽤나 문제가 많다. input과 동작 방식이 다르기 때문이다. 
 div 태그에 contentEditable 속성을 주면 아래와 같은 오류가 발생한다.
 
 ![image](https://user-images.githubusercontent.com/63354527/182744938-00ea8d33-1fa4-452a-bc95-94c66d6acc0e.png)
@@ -49,7 +49,7 @@ export const useContentEditable = (initialContent: string) => {
 };
 ```
 
-useContentEditable은 DOM에 접근하기 위한 ref와 상태를 저장하기 위한 useState를 추가한다. 상태에는 content-editable의 innerText가 저장된다. 
+useContentEditable은 DOM에 접근하기 위한 ref와 상태를 저장하기 위한 useState를 추가한다. 상태에는 contentEditable의 innerText가 저장된다. 
 
 비제어 컴포넌트이기 때문에 상태 값을 저장할 필요가 없다고 생각될 수 있지만 입력값을 즉각적으로 validation하기 위해 추가했다.
 
