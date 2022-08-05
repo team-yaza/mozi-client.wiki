@@ -27,7 +27,7 @@ div 태그에 contentEditable 속성을 주면 먼저 입력시 change event가 
 
 ```ts
 export const useContentEditable = (initialContent: string) => {
-  const $contentEditable = useRef<HTMLDivElement | null>(null);
+  const $contentEditable = useRef<HTMLDivElement>(null);
   const [content, _setContent] = useState(initialContent);
  
   const onInput = (event: ChangeEvent<HTMLDivElement>) => {
