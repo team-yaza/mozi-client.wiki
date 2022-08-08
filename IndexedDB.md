@@ -188,3 +188,37 @@ request.onupgradeneeded = function (event) {
 
 이 방법을 사용하면 변경 전에 변경이 필요한지 항상 확인할 수 있으며, 존재하지 않는 객체 저장소만 추가할 수 있다. 이미 존재하는 인덱스인 경우에만 인덱스를 삭제할 수 있다.
 
+
+## 커서로 객체 읽기
+
+get()을 사용하여 객체 저장소에서 단일 객체를 검색하는 방법을 살펴보았다. 안타깝게도 이 방법은 정확한 키를 알고 단일 객체를 검색할 때에만 작동한다. 여러 객체를 검색하기 위해서는 커서를 사용해야한다.
+
+> 커서란?
+> SQL 기반 데이터베이스에 익숙하다면 SELECT \* FROM table 쿼리를 실행시켜 커서를 오픈한다고 생각할 것이다. 이 쿼리가 WHERE이나 LIMIT으로 변경될 수 있는 것처럼 커서도 인덱스나 바운더리로 변경될 수 있다. SQL에서 반환된 결과와 달리, 커서가 결과를 포함하고 있지는 않다. SQL에서 반환된 결과와 달리 커서가 결과를 포함하고 있지는 않다. 이것은 단순히 객체 저장소에 존재하는 실제 객체에 대한 포인터 목록이다. 커서는 객체 저장소에 존재하는 하나의 레코드를 가리키며, continue()혹은 advance()를 통해서만 다음으로 넘어간다. 이렇게 하면 모든 객체를 들고 있을 메모리가 없이도 용량이 큰 객체저장소를 순회할 수 있다.
+
+이제 커서를 열어보자.
+
+```js
+const request = window.indexedDB.open("my-database", 3);
+
+request.onsuccess = function (event) {
+  const db = event.target.result;
+  const customerTransaction = db.transaction("customers");
+  const customerStore = customerTransaction.objectStore("customers");
+  const customerCursor = customerStore.openCursor();
+
+  customerCursor.onsuccess = function (event) {
+    const cursor = event.target.result;
+    if (!cursor) return;
+
+    console.log(cursor.value.first_name);
+    cursor.continue();
+  };
+};
+```
+
+저장소에 저장된 고객 코드를 순차적으로 돌며 콘솔에 이름이 출력된다.
+
+onsuccess이벤트 리스너에서는 커서를 통해 현재 가리키고 있는 객체를 가져올 수 있다. 객체의 first_name의 값을 로그로 남기고, 커서가 다음 객체를 가리키도록 continue() 메서드를 호출한다. 커서가 앞으로 이동할 때마다 onsuccess 이벤트가 발생해 이벤트 리스너가 다시 실행되고 다음 고객의 이름을 로그로 남긴다.
+
+객체 저장소가 비어있더라도 커서는 앞으로 이동할 때마다 onsuccess 이벤트가 발생하고 이때 커서(event.target.result)는 null을 가리킨다. onsuccess 함수가 커서에 접근하기 전에 커서가 null을 기리키고 있지 않은지 꼭 확인해야한다.
