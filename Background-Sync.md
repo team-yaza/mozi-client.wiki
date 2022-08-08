@@ -75,4 +75,15 @@ SyncManager는 다음과 같은 경우에 sync이벤트를 발생시킨다.
 
 이벤트 태그는 유일해야한다. SyncManager에 이미 존재하는 태그명으로 sync 이벤트를 등록하면 SyncManager는 이를 무시하고 중복으로 추가하지 않는다. 처음에는 이것이 제약처럼 느껴질 수 있지만 사실 SyncManager의 가장 유용한 특징 중 하나이다. 이 특징은 많은 수의 비슷한 작업을 하나의 이벤트로 그룹화하여 처리할 수 있도록 한다. 
 
+현재 등록된 모든 이벤트 목록을 출력하려면 아래와 같이한다.
 
+```js
+self.registration
+  .sync()
+  .register("hello-sync")
+  .then(function () {
+    return self.registration.sync.getTags()
+  })
+  .then(function(tags) {console.log(tags)})
+
+```
