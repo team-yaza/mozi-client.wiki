@@ -27,6 +27,8 @@ Cache 인터페이스는 상대적으로 단순한 HTTP 키-값 쌍을 사용할
 
 ## fetch event
 
+아래는 fetch event와 Cache 인터페이스의 예제 코드이다. 
+
 ```js
 // Establish a cache name
 const cacheName = 'MyFancyCacheName_v1';
@@ -63,3 +65,6 @@ self.addEventListener('fetch', async (event) => {
 1. Inspect the request's destination property to see if this is an image request.
 2. If the image is in the service worker cache, serve it from there. If not, fetch the image from the network, store the response in the cache, and return the network response.
 3. All other requests are passed through the service worker with no interaction with the cache.
+
+fetch 이벤트 객체는 각 요청의 유형을 식별하는데 도움이 되는 몇가지 유용한 정보가 있는 요청 속성이 포함되어 있다.
+
