@@ -54,3 +54,19 @@ self.addEventListener('message', function(event){
    console.log(event.data)
 })
 ```
+
+위 예제는 메시지를 받아서 콘솔에 출력한다. 메시지에 포함된 콘텐츠는 이벤트 리스너에 전달된 이벤트 객체의 데이터 속성에서 찾을 수 있다.
+메시지 데이터 자체를 포함하는 것 이외에도 이벤트 객체는 여러 유용한 속성을 가지고 있다. 가장 유용한 속성중 일부는 source 속성에 있다.
+
+source 속성에는 메시지를 보낸 윈도우 정보가 들어있다. 이 정보를 활용해서 무엇을 할지 그리고 응답을 어디로 보낼지 판단할 수 있다. 
+다음 코드는 메시지의 source 속성을 사용하는 간단한 예제 코드이다.
+
+```js
+self.addEventListener('message', function(event) {
+    console.log('Message received:', event.data);
+    console.log('From a window with the id:', event.source.id);  
+    console.log('which is currently pointing at:', event.source.url);
+    console.log('and is', event.source.focused ? 'focused' : 'not focused');
+    console.log('and', event.source.visibilityState)
+})
+```
