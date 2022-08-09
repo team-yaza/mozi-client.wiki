@@ -68,3 +68,58 @@ self.addEventListener('fetch', async (event) => {
 
 fetch 이벤트 객체는 각 요청의 유형을 식별하는데 도움이 되는 몇가지 유용한 정보가 있는 요청 속성이 포함되어 있다.
 
+- `url`: which is the URL for the network request currently being handled by the fetch event.
+- `method`: which is the request method (e.g, GET or POST)
+- `mode`: which describes the request's mode. A value of 'navigate' is often used to distinguish requests for HTML documents from other requests.
+- `destination`: which describes the type of content being requested in a way that avoids using the requested asset's file extension.
+
+## Caching Strategies
+
+### Cache Only
+
+![image](https://user-images.githubusercontent.com/63354527/183570434-249524a2-e766-44d5-9a67-09599f31d6bf.png)
+
+`Cache Only`는 서비스 워커가 페이지를 제어할 때 일치하는 요청은 캐시로만 이동합니다. 
+즉, 이 패턴이 작동하려면 asset을 미리 캐시해야되며 서비스 워커가 업데이트될 때까지 해당 자산이 캐시에서 업데이트되지 않습니다.
+
+```js
+// Establish a cache name
+const cacheName = 'MyFancyCacheName_v1';
+
+// Assets to precache
+const precachedAssets = [
+  '/possum1.jpg',
+  '/possum2.jpg',
+  '/possum3.jpg',
+  '/possum4.jpg'
+];
+
+self.addEventListener('install', (event) => {
+  // Precache assets on install
+  event.waitUntil(caches.open(cacheName).then((cache) => {
+    return cache.addAll(precachedAssets);
+  }));
+});
+
+self.addEventListener('fetch', (event) => {
+  // Is this one of our precached assets?
+  const url = new URL(event.request.url);
+  const isPrecachedRequest = precachedAssets.includes(url.pathname);
+
+  if (isPrecachedRequest) {
+    // Grab the precached asset from the cache
+    event.respondWith(caches.open(cacheName).then((cache) => {
+      return cache.match(event.request.url);
+    }));
+  } else {
+    // Go to the network
+    return;
+  }
+});
+```
+
+위 코드에서 asset들은 install 타임에 미리 캐시된다. 
+
+서비스워커가 fetch 이벤트를 처리할 때 요청 URL이 precached assets에 있는지 확인하고 있다면 cache를 리턴한다. 
+다른 리소스는 network로 요청을 보낼 것이다.
+
