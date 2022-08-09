@@ -70,3 +70,14 @@ self.addEventListener('message', function(event) {
     console.log('and', event.source.visibilityState)
 })
 ```
+
+페이지에서 서비스워커로 해당 페이지를 캐시하라고 요청을 보낸다.
+```js
+navigator.serviceWorker.controller.postMessage('cache-current-page')
+```
+
+사용자가 해당 페이지에 방문하면 서비스 워커에 메시지를 보냅니다. 서비스 워커는 이 메시지를 수신하고, 어느 페이지를 캐싱할지 결정하기 위해 이벤트 source 속성의 값을 사용할 수 있다.
+
+```js
+
+```
