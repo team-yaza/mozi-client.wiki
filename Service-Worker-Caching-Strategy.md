@@ -22,3 +22,44 @@ Cache 인터페이스는 상대적으로 단순한 HTTP 키-값 쌍을 사용할
 
 - CacheStorage.open
 - Cache.add & Cache.put
+- Cache.match (to locate a cached response in a Cache instance)
+- Cache.delete (to remove a cached response from a Cache instance)
+
+## fetch event
+
+```js
+// Establish a cache name
+const cacheName = 'MyFancyCacheName_v1';
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(cacheName));
+});
+
+self.addEventListener('fetch', async (event) => {
+  // Is this a request for an image?
+  if (event.request.destination === 'image') {
+    // Open the cache
+    event.respondWith(caches.open(cacheName).then((cache) => {
+      // Respond with the image from the cache or from the network
+      return cache.match(event.request).then((cachedResponse) => {
+        return cachedResponse || fetch(event.request.url).then((fetchedResponse) => {
+          // Add the network response to the cache for future visits.
+          // Note: we need to make a copy of the response to save it in
+          // the cache and use the original as the request response.
+          cache.put(event.request, fetchedResponse.clone());
+
+          // Return the network response
+          return fetchedResponse;
+        });
+      });
+    }));
+  } else {
+    return;
+  }
+});
+
+```
+
+1. Inspect the request's destination property to see if this is an image request.
+2. If the image is in the service worker cache, serve it from there. If not, fetch the image from the network, store the response in the cache, and return the network response.
+3. All other requests are passed through the service worker with no interaction with the cache.
