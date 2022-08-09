@@ -123,3 +123,41 @@ self.addEventListener('fetch', (event) => {
 서비스워커가 fetch 이벤트를 처리할 때 요청 URL이 precached assets에 있는지 확인하고 있다면 cache를 리턴한다. 
 다른 리소스는 network로 요청을 보낼 것이다.
 
+### Cache first, falling back to network
+
+![image](https://user-images.githubusercontent.com/63354527/183574903-b39785ae-98a5-4ec1-aba8-b473ff48cbbf.png)
+
+1. The request hits the cache. If the asset is in the cache, serve it from there.
+2. If the request is not in the cache, go to the network.
+3. Once the network request finishes, add it to the cache, then return the response from the network.
+
+```js
+// Establish a cache name
+const cacheName = 'MyFancyCacheName_v1';
+
+self.addEventListener('fetch', (event) => {
+  // Check if this is a request for an image
+  if (event.request.destination === 'image') {
+    event.respondWith(caches.open(cacheName).then((cache) => {
+      // Go to the cache first
+      return cache.match(event.request.url).then((cachedResponse) => {
+        // Return a cached response if we have one
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+
+        // Otherwise, hit the network
+        return fetch(event.request).then((fetchedResponse) => {
+          // Add the network response to the cache for later visits
+          cache.put(event.request, fetchedResponse.clone());
+
+          // Return the network response
+          return fetchedResponse;
+        });
+      });
+    }));
+  } else {
+    return;
+  }
+});
+```
