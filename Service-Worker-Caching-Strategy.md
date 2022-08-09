@@ -161,3 +161,6 @@ self.addEventListener('fetch', (event) => {
   }
 });
 ```
+
+## Network first, falling back to cache
+
