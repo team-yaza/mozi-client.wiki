@@ -33,3 +33,24 @@ service worker는 fetch를 통해 발생하는 모든 http request를 중간에�
 
 http request가 있을 때마다 fetch이벤트가 발생하는데 service worker는 fetch event listener를 등록하여 이벤트를 감지하고 있다가 fetch이벤트가 발생할 때 listener에서 request를 intercept하는 방식이다.
 
+## 메시지를 통한 서비스 워커와 페이지간의 커뮤니케이션
+
+- 윈도우에서 해당 윈도우를 제어하는 서비스 워커로 메시지 보내기
+- 서비스 워커에서 범위 내의 모든 윈도우로 메시지 보내기
+- 서비스 워커에서 특정 윈도우로 메시지 보내기
+- 윈도우간 메시지 보내기 (서비스 워커를 통해)
+
+페이지에서 서비스워커를 가져오려면 다음과 같이한다.
+
+```js
+navigator.serviceWorker.controller
+```
+
+그 후에는 메시지 자체를 첫번째 인수로 받는 서비스 워커의 `postMessage()` 메서드를 활용한다.이 메시지는 무엇이든 될 수 있다.
+
+메시지가 게시되고 나면 서비스 워커는 message 이벤트를 수신하여 해당 메시지를 받을 수 있다. 
+```js
+self.addEventListener('message', function(event){
+   console.log(event.data)
+})
+```
