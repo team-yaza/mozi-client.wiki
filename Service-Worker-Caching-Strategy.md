@@ -164,3 +164,7 @@ self.addEventListener('fetch', (event) => {
 
 ## Network first, falling back to cache
 
+
+## Stale While Revalidate
+
+`stale-while-revalidate`는 개발자가 캐시된 콘텐츠를 즉시 로드하는 즉시성과 캐시된 컨텐츠에 대한 업데이트가 향후에 사용되도록 보장하는 최신성 간의 균형을 유지하는데 도움이된다. 정기적으로 업데이트되는 서드파티 웹 서비스 또는 라이브러리를 유지 관리하거나 asset 수명이 잛은 경향이 있는 경우 `stale-while-revalidate`가 기존 캐싱 정책에 유용한 추가 기능이 될 수 있다.
