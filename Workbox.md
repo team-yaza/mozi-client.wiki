@@ -1,3 +1,5 @@
+## 개요
+
 Next PWA는 Workbox를 사용한다. 이 Workbox에 대해서 알아보자.
 
 serviceWorker를 다루면서 느낀 것은 '정말 다루기 조잡하다'라는 느낌이었다.
@@ -31,6 +33,26 @@ clientsClaim()
 `skipWaiting`과 `clientsClaim`이라는 함수가 보인다. 서비스 워커는 최초 등록된 후 다음 로드시까지 이를 사용하지 않는다. 하지만 `skipWaiting`과 `clientsClaim`을 적용한다면, 해당 페이지를 즉시 제어한다.
 
 > `skipWaiting`은 workbox에서 사라질 것이라고 한다. 대신 서비스워커에서 `self.skipWaiting()`을 사용한다.
+
+## Precaching with Workbox
+
+Precaching은 서비스 워커에서 수행하는 일반적인 작업 중 하나이며 Workbox는 이에 대한 방법을 제공한다. 
+
+우선 두가지가 있다.
+
+- `generateSW`
+- `injectManifest`
+
+### Precaching with `generateSW`
+
+`generateSW`는 Workbox에 캐싱하기 가장 쉬운 방법이다. 
+
+`generateSW`에 대해 기억해야 할 가장 중요한 점은 서비스워커를 직접 작성하는 것이 아니라 Workbox에 서비스 워커를 생성하도록 요청한다는 것이다. 또한, 다양한 옵션을 통해 동작에 영향을 줄 수 있다.
+
+기본적으로 `workbox-webpack-plugin`은 웹팩이 종속성 그래프에 포함하는 모든 것을 미리 캐싱하고 `service-worker.js`라는 서비스 워커를 `output.path`에 저장된 디렉토리에 쓴다.
+
+
+<img width="282" alt="image" src="https://user-images.githubusercontent.com/63354527/183819273-718a46ce-e4b8-4611-97f1-ef84d30dc49d.png">
 
 
 
