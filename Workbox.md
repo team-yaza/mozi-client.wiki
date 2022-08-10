@@ -56,7 +56,7 @@ Precaching은 서비스 워커에서 수행하는 일반적인 작업 중 하나
 
 위와 같이 이미 `workbox` 관련된 플러그인이 next-pwa를 설치하면서 깔린 것을 볼 수 있다.
 
-> Warning
+> Warning: 
 If too many assets in your project are precached with the default settings, use one of the glob options to exclude resources in the generateSW configuration. When using workbox-webpack-plugin, consult the plugin's [GenerateSW documentation](https://developer.chrome.com/docs/workbox/reference/workbox-webpack-plugin/#type-GenerateSW) to find out how to prevent unwanted assets from being precached, as its configuration differs from generateSW.
 
 
