@@ -82,3 +82,12 @@ navigator.serviceWorker.controller.postMessage('cache-current-page')
 
 서비스 워커내에서 서비스 워커의 글로벌 객체인 clients 객체를 사용해 현재 서비스 워커 범주안에 열려 있는 모든 윈도우(Window Clients)를 가져올 수 있다. clients 객체는 matchAll 메서드를 가지고 있다. 이 메서드는 서비스워커 범주 내에 열려 있는 모든 윈도우를 가져오는데 사용된다. matchAll() 메서드는 0개 혹은 그 이상의 WindowClient 객체를 담는 배열로 리졸브되는 프로미스를 반환한다.
 
+```js
+self.clients.matchAll().then(function(clients) {
+  clients.forEach(function(client) {
+    if (client.url.includes("/my-account")) {
+      client.postMessage("Hi client: " + client.id;
+    }
+    })
+})
+```
