@@ -17,4 +17,13 @@ Next PWA는 Workbox를 사용한다. 이 Workbox에 대해서 알아보자.
 import { skipWaiting, clientsClaim } from 'worbox-core';
 ```
 
+`skipWaiting`과 `clientsClaim`이라는 함수가 보인다. 서비스 워커는 최초 등록된 후 다음 로드시까지 이를 사용하지 않는다. 하지만 `skipWaiting`과 `clientsClaim`을 적용한다면, 해당 페이지를 즉시 제어한다.
+
+> `skipWaiting`은 workbox에서 사라질 것이라고 한다. 대신 서비스워커에서 `self.skipWaiting()`을 사용한다.
+
+
+## 참고
+
+- [What is Workbox?](https://developer.chrome.com/docs/workbox/what-is-workbox/)
+
 `skipWaiting`과 `clientsClaim`이라는 함수를 사용하면 해당 페이지를 즉시 제어한다.
