@@ -91,3 +91,38 @@ self.clients.matchAll().then(function(clients) {
     })
 })
 ```
+
+이 코드는 현재 서비스 워커가 제어하는 모든 클라이언트를 가져와 하나씩 돌며 페이지를 표시하고 있는 윈도우로 메시지를 보낸다.
+이 메시지를 윈도우에서 받는 코드는 아래와 같다.
+
+```js
+navigator.serviceWorker.addEventListener('message', function(event){
+    console.log(event.data)
+})
+```
+
+서비스 워커가 설치되고 필요한 모든 리소스 캐싱이 끝나면 앱 사용자에게 온라인이든 오프라인이든 상관없이 앱을 사용할 수 있다고 알려야합니다. 
+
+```js
+self.addEventListener('install', function() {
+  event.waitUntil (
+    caches.open(CACHE_NAME).then(function(cache) {
+      return cache.addAll(CACHED_URLS)
+    }).then(function() {
+      return self.clients.matchAll({
+        includeUncontrolled: true
+      })
+    }).then(function (clients) {
+      clients.forEach(client) {
+        client.postMessage('caching-complete')
+      }
+    })
+  )
+})
+```
+
+위 코드에서 clients.matchAll()를 호출할 때 옵션 객체를 전달하여 제어되지 않는 클라이언트도 결과에 포함되도록 요청한다.
+
+사용자가 페이지에 처음 방문하면 서비스 워커가 설치되고 활성화됩니다. 하지만 페이지는 여전히 서비스 워커에의해 제어되지 않습니다.
+만일 self.clients.matchAll()에 제어되지 않는 윈도우를 포함하지 않도록 알려주지 않았다면 메시지는 목적지에 도달하지 못할 것 입니다.
+
