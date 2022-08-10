@@ -1,6 +1,43 @@
 Next PWA는 Workbox를 사용한다. 이 Workbox에 대해서 알아보자.
 
-워크박스란 PWA의 캐싱 기능을 편하게 구현할 수 있도록 지원되는 표준 PWA 라이브러리이다. 
+serviceWorker를 다루면서 느낀 것은 '정말 다루기 조잡하다'라는 느낌이었다.
+API는 다루기 조잡한 것들을 편하게 다루게 해준다. Workbox가 그렇다.
+
+> Workbox is a set of modules that simplify common service worker routing and caching.
+
+Workbox의 목표는 서비스워커 사용을 쉽게 사용함에 있고 동시에 필요한 경우 복잡한 응용 프로그램 요구 사항을 수용할 수 있는 유연성을 제공하는 것을 목표로한다.
+
+가장 간단한 예시로 `workbox-build`는 지정된 asset을 미리 캐시하는 서비스 작업자를 생성할 수 있는 몇 가지 방법을 제공한다. 
+
+모듈들을 몇개 보자.
+
+- `workbox-routing`: for request matching
+- `workbox-strategies`: for caching strategies
+- `workbox-precaching`: for precaching
+- `workbox-expiration`: for managing caches
+- `workbox-window`: registering a service worker and handling updates in the window context
+
+이러한 모듈들은 서비스 워커 API를 직접사용하는 것보다 읽고 유지 관리하기 쉬운 선언적 방식으로 서비스 워커 코드를 작성하는데 도움이 된다.
+
+아래는 선언적으로 코드를 작성한 간단한 예제이다.
+
+```js
+import { skipWaiting, clientsClaim } from 'worbox-core';
+
+skipWaiting()
+clientsClaim()
+```
+
+`skipWaiting`과 `clientsClaim`이라는 함수가 보인다. 서비스 워커는 최초 등록된 후 다음 로드시까지 이를 사용하지 않는다. 하지만 `skipWaiting`과 `clientsClaim`을 적용한다면, 해당 페이지를 즉시 제어한다.
+
+> `skipWaiting`은 workbox에서 사라질 것이라고 한다. 대신 서비스워커에서 `self.skipWaiting()`을 사용한다.
+
+
+
+
+
+아래는 작성중 ---
+
 
 아래와 같은 기능을 제공한다.
 
@@ -13,17 +50,10 @@ Next PWA는 Workbox를 사용한다. 이 Workbox에 대해서 알아보자.
 
 
 
-```js
-import { skipWaiting, clientsClaim } from 'worbox-core';
-```
 
-`skipWaiting`과 `clientsClaim`이라는 함수가 보인다. 서비스 워커는 최초 등록된 후 다음 로드시까지 이를 사용하지 않는다. 하지만 `skipWaiting`과 `clientsClaim`을 적용한다면, 해당 페이지를 즉시 제어한다.
-
-> `skipWaiting`은 workbox에서 사라질 것이라고 한다. 대신 서비스워커에서 `self.skipWaiting()`을 사용한다.
 
 
 ## 참고
 
 - [What is Workbox?](https://developer.chrome.com/docs/workbox/what-is-workbox/)
 
-`skipWaiting`과 `clientsClaim`이라는 함수를 사용하면 해당 페이지를 즉시 제어한다.
