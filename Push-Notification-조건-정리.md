@@ -29,4 +29,4 @@ visit은 기본값 false로 ... 알림 장소 근처에서 새로 웹을 켜면 
   - 왜냐하면 다른 기기에서 새롭게 알림을 업데이트 해줬을 수도 있으니까.
 
 아직 확정은 아님..
-(RFC issue)[https://github.com/team-yaza/mozi-client/issues/149]
+[RFC issue](https://github.com/team-yaza/mozi-client/issues/149)
