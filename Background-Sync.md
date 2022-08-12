@@ -13,6 +13,10 @@
 
 
 
+
+
+
+
 페이지에서 작업(Ajax 호출과 같은 작업)을 수행하는 대신 동기화 이벤트를 등록한다.
 ```js
 navigator.serviceWorker.ready.then(function(registration) {
@@ -102,3 +106,8 @@ self.registration
   .then(function(tags) {console.log(tags)})
 
 ```
+
+
+## react-query에서의 고민
+
+react-query에는 나중에 사용할 수 있도록 queryClient 및 해당 캐시의 상태를 유지하는 기능이있다. 
