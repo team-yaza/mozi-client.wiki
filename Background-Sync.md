@@ -1,3 +1,18 @@
+이 글은 MOZI에서 백그라운드 동기화를 구현할 때의 고민이 담긴 글이다.
+
+![image](https://user-images.githubusercontent.com/63354527/184313703-baa4759c-a1d0-4332-973b-f0f81d243446.png)
+
+
+백그라운드 동기화는 사용자가 안정적인 인터넷 연결 전까지 행동을 미루는 웹 API이다. 
+
+서비스 워커를 사용하면 오프라인 환경을 위해 asset을 캐시할 수 있으며 IndexedDB를 통해 데이터 저장소로 작업할 수 있는 인터페이스를 제공한다. 
+백그라운드 동기화의 개념은 사용자의 인터넷 연결이 안정적이지 않은 시나리오를 처리하는 것이다.
+
+![image](https://user-images.githubusercontent.com/63354527/184314483-d17d917f-e2f7-46bb-9dfe-196ee50a6f66.png)
+![image](https://user-images.githubusercontent.com/63354527/184314931-a5e13849-911a-439c-910d-39ea85223ea9.png)
+
+
+
 페이지에서 작업(Ajax 호출과 같은 작업)을 수행하는 대신 동기화 이벤트를 등록한다.
 ```js
 navigator.serviceWorker.ready.then(function(registration) {
