@@ -11,12 +11,6 @@
 ![image](https://user-images.githubusercontent.com/63354527/184314483-d17d917f-e2f7-46bb-9dfe-196ee50a6f66.png)
 ![image](https://user-images.githubusercontent.com/63354527/184314931-a5e13849-911a-439c-910d-39ea85223ea9.png)
 
-
-
-
-
-
-
 페이지에서 작업(Ajax 호출과 같은 작업)을 수행하는 대신 동기화 이벤트를 등록한다.
 ```js
 navigator.serviceWorker.ready.then(function(registration) {
@@ -111,3 +105,57 @@ self.registration
 ## react-query에서의 고민
 
 react-query에는 나중에 사용할 수 있도록 queryClient 및 해당 캐시의 상태를 유지하는 기능이있다. 
+
+react-query와 background sync기능을 공존 시키고 싶었다.
+
+react-query는 네트워크 연결이 없는 경우 `query`와 `mutation`이 어떻게 작동해야 하는지 구분하기 위해 세가지 다른 네트워크 모드를 제공한다.
+이 모드들은 `query`와 `mutation`에 대해 개별적으로 또는 기본값을 전역적으로 설정할 수 있다.
+
+> Since React Query is most often used for data fetching in combination with data fetching libraries, the default network mode is online.
+
+
+### Network Mode: online
+
+이 모드에서는 여러분이 온라인 상태가 아니라면 `query`와 `mutation`이 실행되지 않는다.
+네트워크 연결이 없이 `query`를 수행할 경우 항상 상태(`loading`, `error`, `success`)를 유지한다. 그러나 `fetchStatus`가 추가로 노출된다. 
+
+`fetchStatus`는 아래와 같다.
+
+- `fetching`: The `queryFn` is really executing - a request is in-flight.
+- `paused`: The query is not executing - it is `paused` until you have connection again
+- `idle`: The query is not fetching and not paused
+
+`isFetching` 및 `isPaused` 플래그는 이 상태에서 파생되며 편의를 위해 노출된다.
+
+만약 `query`가 실행중에 offline 상태가 된다면 react-query는 retry mechanism을 일시 중지한다. 일시 중지된 `query`는 네트워크에 다시 연결되면 계속 실행된다.
+이것은 `refetchOnReconnect`와는 무관하다. 오히려 이것은 `refetch`가 아니고 `continue`에 가깝다.
+만약 `query`가 취소된다면 `continue`되지는 않는다.
+
+### Network Mode: always
+
+In this mode, React Query will always fetch and ignore the online / offline state. 
+This is likely the mode you want to choose if you use React Query in an environment where you don't need an active network connection for your Queries to work - e.g. if you just read from AsyncStorage, or if you just want to return Promise.resolve(5) from your queryFn.
+
+- Queries will never be `paused` because you have no network connection.
+- retries will also not pause - you Query will go to `error` state if it fails.
+- `refetchOnReconnect` defaults to `false` in this mode, because reconnecting to the network is not a good indicator anymore that stale queries should be refetched. You can still turn it on if you want.
+
+### Network Mode: offlineFirst
+
+This mode is the middle ground between the first two options, where react-query will run the `queryFn` once, but then pause retries.
+This is very handy if you have a `serviceWorker` that intercepts a request for caching like in an offline-first PWA, or if you use HTTP caching via the Cache-Control header.
+
+In those situations, the first fetch might succeed because it comes from an offline storage / cache. However, if there is a cache miss, the network request will go out and fail, in which case this mode behaves like an `online` query - pausing retries.
+
+
+### Devtools
+The react-query-devtools will show queries in a `paused` state if they would be fetching, but there is no network connection.
+There is also a toggle button to Mock offline behavior. Please note that this button will not actually mess with your network connection, but it will set the OnlineManager in an offline state.
+
+### Signature
+
+- `networkMode`: `online`, `always`, `offlineFirst`
+- optional
+- defaults to `online`
+
+
