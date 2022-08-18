@@ -16,7 +16,7 @@
 사용자가 메시지를 보내거나 해야할 일 목록중 하나를 완료 표시하거나 캘린더에 이벤트를 추가할 때 백그라운드 동기화를 사용하면 이 작업들이 성공적으로 완료될 것을 보장할 수 있다.
 
 ![image](https://user-images.githubusercontent.com/63354527/184314483-d17d917f-e2f7-46bb-9dfe-196ee50a6f66.png)
-![image](https://user-images.githubusercontent.com/63354527/184314931-a5e13849-911a-439c-910d-39ea85223ea9.png)
+
 
 페이지에서 Ajax 호출과 같은 작업을 수행하는 대신 동기화 이벤트를 등록한다.
 
