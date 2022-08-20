@@ -126,3 +126,53 @@ self.addEventListener('install', function() {
 사용자가 페이지에 처음 방문하면 서비스 워커가 설치되고 활성화됩니다. 하지만 페이지는 여전히 서비스 워커에의해 제어되지 않습니다.
 만일 self.clients.matchAll()에 제어되지 않는 윈도우를 포함하지 않도록 알려주지 않았다면 메시지는 목적지에 도달하지 못할 것 입니다.
 
+## LifeCycle
+
+서비스 워커의 라이프사이클은 복잡하다.  
+서비스 워커가 무엇을 하려는지, 그리고 어떤 그 라이프사이클이 어떤 이점이 있는지 모른다면, 서비스워커와 싸우고 있는 것처럼 느껴질 수 있다. 
+
+> But once you know how it works, you can deliver seamless, unobtrusive updates to users, mixing the best of web and native patterns.
+
+서비스 워커 라이프 사이클의 목적은 다음과 같다.
+
+- Make offline-first possible.
+- Allow a new service worker to get itself ready without disrupting the current one.
+- Ensure an in-scope page is controlled by the same service worker (or no service worker) throughout.
+- Ensure there's only one version of your site running at once.
+
+라이프 사이클의 기본에 대해서 알아보자.
+
+- The install event is the first event a service worker gets, and it only happens once.
+- A promise passed to installEvent.waitUntil() signals the duration and success or failure of your install.
+- A service worker won't receive events like fetch and push until it successfully finishes installing and becomes "active".
+- By default, a page's fetches won't go through a service worker unless the page request itself went through a service worker. So you'll need to refresh the page to see the effects of the service worker.
+- clients.claim() can override this default, and take control of non-controlled pages.
+
+### Install
+
+The first event a service worker gets is install. It's triggered as soon as the worker executes, and it's only called once per service worker. If you alter your service worker script the browser considers it a different service worker, and it'll get its own install event.
+
+The install event is your chance to cache everything you need before being able to control clients. The promise you pass to event.waitUntil() lets the browser know when your install completes, and if it was successful.
+
+If your promise rejects, this signals the install failed, and the browser throws the service worker away. It'll never control clients.
+
+
+### Activate
+
+Once your service worker is ready to control clients and handle functional events like push and sync, you'll get an activate event.  
+But that doesn't mean the page that called .register() will be controlled.
+
+### clients claim
+
+You can take control of uncontrolled clients by calling clients.claim() within your service worker once it's activated.   
+
+If you use your service worker to load pages differently than they'd load via the network, clients.claim() can be troublesome, as your service worker ends up controlling some clients that loaded without it.
+
+> Note: I see a lot of people including clients.claim() as boilerplate, but I rarely do so myself. It only really matters on the very first load, and due to progressive enhancement the page is usually working happily without service worker anyway.
+
+
+
+
+## 참고
+
+- [The service worker lifecycle](https://web.dev/service-worker-lifecycle/#scope_and_control)
