@@ -1,1 +1,1 @@
-Welcome to the mozi-client wiki!
+사이드바를 봐주세요!
