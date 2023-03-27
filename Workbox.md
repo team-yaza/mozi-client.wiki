@@ -59,13 +59,6 @@ Precaching은 서비스 워커에서 수행하는 일반적인 작업 중 하나
 > Warning: 
 If too many assets in your project are precached with the default settings, use one of the glob options to exclude resources in the generateSW configuration. When using workbox-webpack-plugin, consult the plugin's [GenerateSW documentation](https://developer.chrome.com/docs/workbox/reference/workbox-webpack-plugin/#type-GenerateSW) to find out how to prevent unwanted assets from being precached, as its configuration differs from generateSW.
 
-
-
-
-
-아래는 작성중 ---
-
-
 아래와 같은 기능을 제공한다.
 
 - Precaching: 웹 애플리케이션을 접속하기 전에 미리 캐싱해놓는 캐싱 방법.
